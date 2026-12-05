@@ -37,6 +37,7 @@ graphics and game controllers for input.
 | `App/` | iPadOS test shell (Swift, SwiftUI, MetalKit, GameController); `project.yml` for XcodeGen |
 | `.github/workflows/ios-shell.yml` | Builds the shell as an **unsigned arm64 IPA** on a GitHub macOS runner |
 | `.github/workflows/rexglue-sdk.yml` | Builds the ReXGlue SDK from source at a pinned commit, with its tests, on Windows and macOS |
+| `Mac/` | Apple Silicon macOS host built with the prebuilt ReXGlue SDK; runs a synthetic test program, builds a local copy from the user's own disc ([`Mac/README.md`](Mac/README.md)) |
 | `Tools/` | Small read-only analysis scripts (Python standard library only) |
 | `Documentation/BUILD_GUIDE.md` | How to build and install the shell without a Mac |
 | `Documentation/PUBLIC_STATUS.md` | What has and has not been demonstrated |

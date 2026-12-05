@@ -1,6 +1,6 @@
 # Roadmap
 
-Revision 3, 2026-11-17, after the native-port decision.
+Revision 4, 2026-12-04: Apple Silicon Mac host track added. Revision 3, 2026-11-17, after the native-port decision.
 
 **Goal:** a true native ARM64 iPadOS port of Need for Speed: Most Wanted (2012) — original
 cars, world, sounds, physics and gameplay; Apple Metal for graphics; controllers only in
@@ -37,6 +37,26 @@ Windows compatibility layer.
 | 0.8 — Xbox 360 assessment | Game reaches gameplay in Xenia; licences verified; Mac-free build routes identified | `XBOX360_RECOMP_ASSESSMENT.md` |
 
 **Waiting for review.**
+
+## Track M — Apple Silicon Mac host (no game files in the repository)
+
+Added 2026-12-04. A native macOS arm64 host built with the prebuilt ReXGlue 0.13.0 SDK, for a
+faster development loop than the iPad and as a desktop target in its own right. It uses the
+same rules as the rest of the project: the user supplies their own disc, generated code and
+the native build stay under the ignored `build/macos/`, and no claim about the game is made
+until it is tested with the owner's copy. Instructions: `Mac/README.md`.
+
+| Step | Done when | State |
+|---|---|---|
+| M0. Host foundation | Synthetic program runs through the CPU path and the Vulkan path (MoltenVK) headless on an Apple Silicon Mac | **Done** 2026-12-04 |
+| M1. Owned-input workflow | An extracted folder or the user's own disc image becomes a native build with one command; reruns are incremental; the source is never modified | In progress |
+| M2. Packaging | A relocatable, ad-hoc signed local app bundle runs the synthetic program from any folder | In progress |
+| M3. First boot with the owner's copy | The game's own executable recompiles and starts on the Mac; title-specific fixes from the iPad work are ported to the 0.13.0 SDK | Blocked: no owned disc image available yet |
+| M4. Native resolution and 60 fps | Stable frame pacing at the display's native resolution, then 4K output; `gpu.resolution_scale_*` evaluated against the original | After M3 |
+| M5. MetalFX upscaling | Rendering at a lower internal resolution and upscaling with MetalFX before presentation, compared frame by frame with native rendering | After M4; needs a presentation hook the SDK does not provide yet |
+
+Exit: the owner's copy reaches gameplay on the Mac at native resolution with stable frame
+pacing, recorded on a test route.
 
 ## Milestone N1-b — ReXGlue runtime on iPadOS arm64 (no game files) — exit condition met 2026-11-19
 
