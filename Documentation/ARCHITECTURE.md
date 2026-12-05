@@ -135,6 +135,7 @@ Revised 2026-11-17 from `XBOX360_RECOMP_ASSESSMENT.md` §5.
 | ReXGlue SDK, app shell, tests | **Public GitHub Actions** (Windows and macOS runners, free on public repositories) | No |
 | Codegen and the Windows build of the game | **Local Windows PC only** (`win-amd64` preset, Clang, Vulkan SDK) | Yes — never leaves the PC |
 | iPad build of the game | Owner's choice: xtool under WSL on the PC (works; Apple licence question), a private macOS CI run, or a rented Mac | Yes |
+| Mac build of the game (Track M, 2026-12-04) | **Owner's Apple Silicon Mac only**: `Mac/build.sh` with the prebuilt ReXGlue 0.13.0 macOS SDK and MoltenVK; output under the ignored `build/macos/` | Yes — never leaves the Mac |
 
 - Upstream ReXGlue has no iOS preset and no Metal driver. The iOS platform layer is new work,
   or is borrowed from Theft4 or NFSMW-Mobile, which makes the project GPL-3.0.
