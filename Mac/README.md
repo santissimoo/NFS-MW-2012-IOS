@@ -18,14 +18,37 @@ Both commands use the same synthetic program, with no copyrighted game files. Th
 
 The SDK's macOS package currently ships a static MoltenVK archive named `libMoltenVK.dylib`. The build detects it and uses the dynamic library from the upstream MoltenVK 1.4.2 release. Downloads are checked against their published SHA-256 digests.
 
+## Check the toolchain
+
+```sh
+./Mac/build.sh doctor
+```
+
+Reports macOS, Xcode, Clang, CMake, Ninja, Python, the ReXGlue SDK, MoltenVK, free disk space and the titles already prepared. It downloads and builds nothing.
+
 ## Local title build (experimental)
 
-Supply an extracted folder from your own Xbox 360 disc. It must contain `default.xex` and the original data files. For this project, the expected additional module is `hawaii.xex.dll`. See [Xenia's disc backup guide](https://github.com/xenia-project/xenia/wiki/Quickstart) for the Xbox 360 backup procedure.
+Supply your own Xbox 360 disc, either as the folder extracted from it or as a plain disc image (`.iso`) of it. A folder must contain `default.xex` and the original data files. For this project, the expected additional module is `hawaii.xex.dll`. See [Xenia's disc backup guide](https://github.com/xenia-project/xenia/wiki/Quickstart) for the Xbox 360 backup procedure.
 
 ```sh
 ./Mac/build.sh build "/path/to/extracted-title-folder"
+./Mac/build.sh build "/path/to/own-disc.iso"
 ```
 
-This prepares a local ReXGlue project, discovers executable modules and generates native ARM64 code using the SDK. The generated manifest, code, native executable, runtime and logs live under the ignored `build/macos/` folder. Keep that directory local. Nothing from the title belongs in the public repository. The build prints the launch command if recompilation succeeds. Title-specific codegen and runtime fixes in the iPad project may need to be ported to this SDK before the game can start.
+A disc image is first checked with the repository's game-free checker (`App/Sources/GameImport/GameCheck.c`), then extracted with the SDK's `rexglue vfs dump` into `build/macos/image-<id>/game`. The build stops with a message when the file is not an Xbox 360 disc image, the image or folder has no readable `default.xex`, or the disk lacks room for the extraction. `./Mac/build.sh import /path/to/own-disc.iso` runs only the check and the extraction. Games on Demand and other converted formats are not accepted. Your folder and image are only read, never changed.
 
-The SDK also exposes `gpu.resolution_scale_x`, `gpu.resolution_scale_y` and `ui.resolution` settings. Test the game at native resolution first, then evaluate scaling and compare visuals against the original. MetalFX integration and stable high-resolution gameplay remain future work.
+Each input gets its own workspace, `build/macos/title-<id>`, keyed by its path. Running the build again reuses it: an unchanged image is not extracted again, an unchanged set of executable modules keeps the project, and CMake reruns code generation only when its inputs change. When `default.xex` or a module changes, the project is refreshed and code is generated again. `--clean` deletes the workspace and the extraction for that input and starts over.
+
+The generated manifest, code, native executable, runtime and logs live under the ignored `build/macos/` folder. Keep that directory local. Nothing from the title belongs in the public repository. Title-specific codegen and runtime fixes in the iPad project may need to be ported to this SDK before the game can start.
+
+## Run a built title
+
+```sh
+./Mac/build.sh run "/path/to/own-disc.iso"
+./Mac/build.sh run --print "/path/to/own-disc.iso" -- --gpu.resolution_scale_x=2 --gpu.resolution_scale_y=2
+./Mac/build.sh run --headless "/path/to/own-disc.iso"
+```
+
+`run` starts the title built from that input with the Vulkan settings this host needs. Arguments after `--` go to the SDK unchanged, and `build` includes them in the launch command it prints. `--print` prints the command without starting anything. `--headless` starts it with no window, audio or interface, which is only useful for checking startup.
+
+The SDK exposes `gpu.resolution_scale_x`, `gpu.resolution_scale_y` and `ui.resolution` settings. Test the game at native resolution first, then evaluate scaling and compare visuals against the original. MetalFX integration and stable high-resolution gameplay remain future work.
