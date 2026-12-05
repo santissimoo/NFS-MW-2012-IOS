@@ -1,0 +1,36 @@
+#include <iostream>
+#include <rex/app/title_app.h>
+#include "generated/default/@PROJECT@_init.h"
+
+class DesktopApp final : public rex::app::TitleApp {
+ public:
+  DesktopApp() : TitleApp("@PROJECT@", kPPCImageConfig) {}
+
+ protected:
+  rex::AppSysRequirements GetRequirements() const override {
+    const auto& arguments = GetCommandLine();
+    if (arguments.Get("ui.driver") != "none") {
+      return TitleApp::GetRequirements();
+    }
+
+    rex::AppSysRequirements needs;
+    if (arguments.Get("gpu.driver") == "vulkan") {
+      needs.graphics_family = rex::GraphicsFamily::kXenos;
+    }
+    return needs;
+  }
+
+  void OnTitleExit(rex::kernel::TitleExitReason reason) override {
+    std::cout << "Title exited: " << rex::kernel::GetTitleExitReasonName(reason)
+              << std::endl;
+
+    if (IsHeadlessRequested()) {
+      rex::app::RequestShutdown(reason == rex::kernel::TitleExitReason::kNormalExit ? 0 : 1);
+      return;
+    }
+
+    TitleApp::OnTitleExit(reason);
+  }
+};
+
+REX_TITLE_APP(DesktopApp)
