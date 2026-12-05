@@ -51,4 +51,13 @@ The generated manifest, code, native executable, runtime and logs live under the
 
 `run` starts the title built from that input with the Vulkan settings this host needs. Arguments after `--` go to the SDK unchanged, and `build` includes them in the launch command it prints. `--print` prints the command without starting anything. `--headless` starts it with no window, audio or interface, which is only useful for checking startup.
 
-The SDK exposes `gpu.resolution_scale_x`, `gpu.resolution_scale_y` and `ui.resolution` settings. Test the game at native resolution first, then evaluate scaling and compare visuals against the original. MetalFX integration and stable high-resolution gameplay remain future work.
+The SDK exposes `gpu.resolution_scale_x`, `gpu.resolution_scale_y` and `ui.resolution` settings. Test the game at native resolution first, then evaluate scaling and compare visuals against the original. MetalFX integration and stable high-resolution gameplay remain future work. [GRAPHICS.md](GRAPHICS.md) lists the graphics settings, the headless checks behind them and what MetalFX would need.
+
+## Package a local app
+
+```sh
+./Mac/package.sh
+./Mac/package.sh "/path/to/built/executable"
+```
+
+Copies a built executable and its runtime libraries into an ad-hoc signed app bundle under `build/macos/package/`. The bundle runs from any folder and never contains game files: point it at your extracted folder with `--title.game_root`. It is for your own Mac only. It is not notarized.
