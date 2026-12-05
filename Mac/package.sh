@@ -129,12 +129,12 @@ foreign="$(grep -v -E '^(@rpath/|/usr/lib/|/System/Library/)' <<<"$references" |
   printf 'Unresolved library references:\n%s\n' "$foreign" >&2
   exit 1
 }
-for reference in $(grep '^@rpath/' <<<"$references"); do
+while read -r reference; do
   [[ -f "$frameworks/${reference#@rpath/}" ]] || {
     printf 'Missing bundled library for %s\n' "$reference" >&2
     exit 1
   }
-done
+done < <(grep '^@rpath/' <<<"$references" || true)
 
 for library in "${libraries[@]}"; do
   codesign --force --sign - --timestamp=none "$library"
