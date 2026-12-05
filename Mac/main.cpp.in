@@ -1,6 +1,53 @@
 #include <iostream>
+#include <span>
+#include <string_view>
 #include <rex/app/title_app.h>
+#include <rex/gpu/graphics_system.h>
+#include <rex/settings_registry.h>
+#include <rex/ui/ui_system.h>
 #include "generated/default/@PROJECT@_init.h"
+
+namespace {
+
+constexpr std::string_view kGraphicsSettingsAction = "graphics-settings";
+constexpr rex::CLIAction kActions[] = {
+    {kGraphicsSettingsAction, "Print every gpu and ui setting with its value, source and limits"},
+};
+
+std::string_view LayerName(rex::SettingLayer layer) {
+  switch (layer) {
+    case rex::SettingLayer::kDefault: return "default";
+    case rex::SettingLayer::kTitle: return "title";
+    case rex::SettingLayer::kFile: return "file";
+    case rex::SettingLayer::kEnvironment: return "environment";
+    case rex::SettingLayer::kCommandLine: return "command line";
+    case rex::SettingLayer::kRuntime: return "runtime";
+    case rex::SettingLayer::kLock: return "lock";
+  }
+  return "unknown";
+}
+
+void PrintSettings(std::string_view scope) {
+  for (const rex::SettingBase* setting : rex::GetSettingsRegistry().Enumerate(scope)) {
+    const rex::SettingEntry entry = setting->GetEntry();
+    const rex::SettingConstraints& limits = setting->GetConstraints();
+    std::cout << "Setting " << setting->GetName() << " = " << entry.text << " ("
+              << LayerName(entry.layer) << ")";
+    if (limits.min && limits.max) {
+      std::cout << " range " << *limits.min << ".." << *limits.max;
+    }
+    if (!limits.allowed.empty()) {
+      std::cout << " allowed";
+      for (const std::string& value : limits.allowed) {
+        std::cout << ' ' << value;
+      }
+    }
+    std::cout << ": " << setting->GetHelp() << '\n';
+  }
+  std::cout.flush();
+}
+
+}  // namespace
 
 class DesktopApp final : public rex::app::TitleApp {
  public:
@@ -20,6 +67,38 @@ class DesktopApp final : public rex::app::TitleApp {
     return needs;
   }
 
+  std::span<const rex::CLIAction> GetActions() const override { return kActions; }
+
+  rex::Result<void> OnAction(const rex::CLIActionHit& hit) override {
+    if (hit.action.name == kGraphicsSettingsAction) {
+      print_graphics_settings_ = true;
+    }
+    return rex::Ok();
+  }
+
+  rex::Result<void> OnTitleLaunch(rex::kernel::TitleRuntime& title) override {
+    auto& graphics = GetGraphics();
+    const auto& gpu = graphics.GetSettings();
+    std::cout << "Graphics driver: " << graphics.GetDriverName() << ", resolution scale "
+              << gpu.resolution_scale_x.Get() << 'x' << gpu.resolution_scale_y.Get()
+              << ", vsync " << (gpu.vsync.Get() ? "on" : "off") << ", frame limit "
+              << gpu.frame_limit.Get() << ", vblank rate " << gpu.vblank_rate.Get();
+    if (rex::ui::IUISystem* ui = FindUI()) {
+      const auto& display = ui->GetSettings();
+      std::cout << ", video mode " << display.video_mode_width.Get() << 'x'
+                << display.video_mode_height.Get() << '@'
+                << display.video_mode_refresh_rate.Get() << ", resolution '"
+                << display.resolution.Get() << "'";
+    }
+    std::cout << std::endl;
+
+    if (print_graphics_settings_) {
+      PrintSettings("gpu");
+      PrintSettings("ui");
+    }
+    return TitleApp::OnTitleLaunch(title);
+  }
+
   void OnTitleExit(rex::kernel::TitleExitReason reason) override {
     std::cout << "Title exited: " << rex::kernel::GetTitleExitReasonName(reason)
               << std::endl;
@@ -31,6 +110,9 @@ class DesktopApp final : public rex::app::TitleApp {
 
     TitleApp::OnTitleExit(reason);
   }
+
+ private:
+  bool print_graphics_settings_ = false;
 };
 
 REX_TITLE_APP(DesktopApp)
